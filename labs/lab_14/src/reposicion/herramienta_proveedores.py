@@ -47,6 +47,10 @@ def buscar_proveedores(
     )
     try:
         respuesta = obtener_cliente_busqueda().invoke({"query": consulta})
+        if "error" in respuesta:
+            # El cliente de Tavily devuelve la falla en un diccionario en vez
+            # de lanzarla (por ejemplo, con una llave inválida).
+            raise RuntimeError(str(respuesta["error"]))
         resultados = list(respuesta.get("results", []))[:3]
     except Exception as error:
         return ErrorHerramienta(
